@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadia, your AI lead qualification agent</title>
+<meta name="description" content="Hi, I'm Leadia. I qualify every lead from your website and inbox before it reaches your CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0b09;
+    --frame: #17120e;
+    --ink: #f6f0e8;
+    --muted: #b9ada0;
+    --line: rgba(246, 240, 232, 0.12);
+    --glass: rgba(30, 24, 19, 0.62);
+    --gold: #e7c48a;
+    --gold-deep: #c9a062;
+    --ok: #7fd1a0;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --s1: #0b0908; --s2: #17120e; --s3: #221a14; --s4: #131110; --s5: #2a2018;
+    --serif: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #211912;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* Frame */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 70% at 50% 45%, #3a2b1f 0%, rgba(40, 30, 22, 0.6) 40%, transparent 75%),
+      radial-gradient(40% 50% at 85% 20%, rgba(231, 196, 138, 0.08), transparent 70%),
+      linear-gradient(180deg, #1c1611 0%, var(--frame) 100%);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    isolation: isolate;
+  }
+  /* soft vertical "blinds" like the reference backdrop */
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 2px, transparent 2px 90px);
+    mask-image: radial-gradient(70% 80% at 50% 40%, #000 30%, transparent 80%);
+    z-index: -1;
+  }
+
+  /* Nav */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px clamp(20px, 4vw, 48px);
+    position: relative; z-index: 5;
+    transition: background .3s var(--ease), border-color .3s var(--ease), padding .3s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  /* once you are on the second page, the nav bar stays at the top while you scroll */
+  .hero.nav-pinned { padding-top: var(--nav-h, 86px); }
+  .hero.nav-pinned .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    padding-top: 14px; padding-bottom: 14px;
+    background: rgba(13, 11, 9, 0.78);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f7dcae, var(--gold-deep));
+    display: grid; place-items: center; color: #1a130c;
+    position: relative; overflow: hidden;
+  }
+  .brand-mark img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 12%;
+    opacity: 0; transition: opacity .25s var(--ease);
+  }
+  .brand-mark.has-photo img { opacity: 1; }
+  .brand-mark.has-photo svg { opacity: 0; }
+  /* the photo that flies from the intro card into the logo while scrolling */
+  .flyer {
+    position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none;
+    overflow: hidden; visibility: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  /* page swap: while scrolling between the two pages, both stay pinned and crossfade */
+  .intro { z-index: 0; transform-origin: 50% 40%; }
+  .intro + .hero { z-index: 1; }
+  .flyer img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+  .nav-links { display: flex; gap: 32px; font-size: 14px; color: var(--muted); }
+  .nav-links a { position: relative; transition: color .2s var(--ease); }
+  .nav-links a:hover, .nav-links a.on { color: var(--ink); }
+  .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transition: transform .3s var(--ease); }
+  .nav-links a.on::after { transform: scaleX(1); }
+  .value, .interview { scroll-margin-top: 70px; }
+  .nav-cta { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 600 14px/1 var(--sans);
+    padding: 12px 20px; border-radius: 999px;
+    border: 1px solid var(--line);
+    transition: transform .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,255,255,0.04); }
+  .btn-ghost:hover { border-color: rgba(246,240,232,0.3); }
+  .btn-gold { background: var(--gold); color: #1a130c; border-color: transparent; }
+  .btn-gold:hover { background: #f0d3a2; }
+
+  /* Second page: Leadia in the centre, her roles appear around her one by one */
+  .roles {
+    position: relative; z-index: 1;
+    max-width: 1120px; margin: 0 auto;
+    padding: 12px clamp(20px, 4vw, 48px) 56px;
+    min-height: calc(100svh - 90px);
+    display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: repeat(3, auto);
+    column-gap: clamp(56px, 8vw, 130px); row-gap: clamp(28px, 5vh, 56px);
+    align-content: center; align-items: center;
+  }
+  .roles-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .roles-lines path {
+    fill: none; stroke: rgba(231,196,138,0.55); stroke-width: 1.2; stroke-linecap: round;
+    transition: stroke-dashoffset .7s var(--ease);
+  }
+  .roles-lines circle { fill: var(--gold); opacity: 0; transition: opacity .3s var(--ease) .55s; }
+  .roles-lines .on circle { opacity: 1; }
+  .role-me {
+    grid-column: 2; grid-row: 1 / span 3; position: relative;
+    width: clamp(200px, 22vw, 280px); aspect-ratio: 1; border-radius: 50%;
+    padding: 6px; background: linear-gradient(180deg, rgba(247,220,174,0.9), rgba(201,160,98,0.6));
+    box-shadow: 0 0 0 1px rgba(255,241,214,0.3), 0 0 60px rgba(231,196,138,0.25), 0 40px 80px rgba(0,0,0,0.5);
+  }
+  .role-me::before, .role-me::after {
+    content: ""; position: absolute; inset: -18px; border-radius: 50%;
+    border: 1px solid rgba(231,196,138,0.2); animation: ring 3.2s var(--ease) infinite;
+  }
+  .role-me::after { animation-delay: 1.6s; }
+  .role-me img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 12%; display: block; }
+  .role-me figcaption {
+    position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); white-space: nowrap;
+    font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink);
+  }
+  .role {
+    position: relative; max-width: 300px;
+    padding: 16px 18px; border-radius: 16px;
+    background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    opacity: 0; transform: scale(.96);
+    transition: opacity .55s var(--ease), transform .55s var(--ease), border-color .3s var(--ease);
+  }
+  .role.on { opacity: 1; transform: none; }
+  .role:hover { border-color: rgba(231,196,138,0.45); }
+  .role-l { justify-self: end; text-align: right; }
+  .role-r { justify-self: start; }
+  .role-n { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); margin-bottom: 6px; }
+  .role h3 { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.15; color: var(--ink); }
+  .role p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .r1 { grid-column: 1; grid-row: 1; } .r2 { grid-column: 3; grid-row: 1; }
+  .r3 { grid-column: 1; grid-row: 2; } .r4 { grid-column: 3; grid-row: 2; }
+  .r5 { grid-column: 1; grid-row: 3; } .r6 { grid-column: 3; grid-row: 3; }
+  @keyframes ring { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+
+  /* Third page: the time she gives back to your team. Three playing cards that flip from "before" to "with Leadia" as you scroll. */
+  .value {
+    position: relative; padding: clamp(80px, 12vh, 130px) clamp(20px, 4vw, 48px) clamp(80px, 12vh, 140px);
+    background: linear-gradient(180deg, var(--s2) 0, var(--s3) 220px, var(--s3) calc(100% - 220px), var(--s4) 100%); isolation: isolate; overflow: hidden;
+  }
+  .value-in { max-width: 1040px; margin: 0 auto; }
+  .value-eyebrow { display: block; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .value h2 { text-align: center; font-family: var(--serif); font-weight: 500; line-height: 1.05; letter-spacing: -0.035em; font-size: clamp(34px, 5vw, 62px); color: var(--ink); }
+  .pcards { list-style: none; margin: clamp(44px, 7vh, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); justify-content: center; gap: clamp(18px, 3vw, 40px); }
+  .pcard { display: flex; flex-direction: column; align-items: center; gap: 16px; perspective: 1400px; }
+  .pc-inner { position: relative; width: 100%; aspect-ratio: 5 / 7; transform-style: preserve-3d; will-change: transform; }
+  .pc-face {
+    position: absolute; inset: 0; border-radius: 18px; padding: 10px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .pc-frame { height: 100%; border-radius: 11px; padding: 16px 16px 14px; display: flex; flex-direction: column; }
+  .pc-front { background: #17120e; border: 1px solid #3a3128; box-shadow: 0 24px 50px -24px rgba(0,0,0,.8); }
+  .pc-front .pc-frame { border: 1px solid #2e261f; color: var(--muted); }
+  .pc-back { background: #f6f0e8; transform: rotateY(180deg); box-shadow: 0 0 calc(var(--g, 0) * 60px) calc(var(--g, 0) * 6px) rgba(246,240,232,0.18), 0 24px 50px -24px rgba(0,0,0,.8); }
+  .pc-back .pc-frame { border: 1px solid rgba(26,19,12,0.14); color: #1a130c; }
+  .pc-corner { font-family: var(--serif); font-size: 18px; line-height: 1; }
+  .pc-corner.end { margin-top: auto; align-self: flex-end; transform: rotate(180deg); }
+  .pc-body { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .pc-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pc-who { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.05; }
+  .pc-text { font-size: 14.5px; line-height: 1.45; }
+  .pc-front .pc-who { color: var(--ink); }
+  .pc-front .pc-tag { color: #8a7d70; }
+  .pc-front .pc-text { text-decoration: line-through; text-decoration-color: rgba(185,173,160,0.45); }
+  .pc-back .pc-tag { color: #6b6058; }
+  .pc-back .pc-text { color: #3d342b; }
+  .pc-flip {
+    display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+    background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; transition: color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .pc-flip:hover { color: var(--ink); border-color: rgba(246,240,232,0.35); }
+  .pc-flip:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .pc-flip svg { transition: transform .5s var(--ease); }
+  .pc-flip:hover svg { transform: rotate(180deg); }
+  @media (max-width: 760px) { .pcards { grid-template-columns: minmax(0, 270px); gap: 28px; } .pc-inner { aspect-ratio: 5 / 6; } .pc-who { font-size: 26px; } }
+
+  /* Fourth page: get to know Leadia, ask her questions and see how she matches your business */
+  .interview { position: relative; isolation: isolate; overflow: hidden; padding: clamp(72px, 10vh, 120px) clamp(20px, 4vw, 48px) clamp(80px, 12vh, 140px); background: linear-gradient(180deg, var(--s4) 0, var(--s4) calc(100% - 220px), var(--s5) 100%); }
+  .iv-in { max-width: 1120px; margin: 0 auto; }
+  .iv-head { text-align: center; }
+  .iv-head h2 { margin-top: 14px; font-family: var(--serif); font-weight: 500; line-height: 1.05; letter-spacing: -0.035em; font-size: clamp(34px, 5vw, 62px); color: var(--ink); }
+  .iv-head p { max-width: 560px; margin: 16px auto 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+  .iv-grid { margin-top: clamp(36px, 5vh, 56px); display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: stretch; max-width: 1000px; margin-left: auto; margin-right: auto; }
+
+  /* chat window styled like Messages on a Mac */
+  .iv-chat {
+    --mac-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 12px; background: #1e1e1e; font-family: var(--mac-font);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 0 0 0.5px rgba(0,0,0,0.8), 0 30px 80px rgba(0,0,0,0.6), 0 10px 24px rgba(0,0,0,0.4);
+  }
+  .iv-bar-top { position: relative; display: flex; align-items: center; height: 38px; padding: 0 14px; background: #2a2a2a; border-bottom: 1px solid rgba(0,0,0,0.6); }
+  .iv-lights { display: flex; gap: 8px; }
+  .iv-lights i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25); }
+  .iv-lights i:nth-child(1) { background: #ff5f57; } .iv-lights i:nth-child(2) { background: #febc2e; } .iv-lights i:nth-child(3) { background: #28c840; }
+  .iv-bar-top span { position: absolute; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); pointer-events: none; }
+  .iv-top { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 20px 10px; background: rgba(30,30,30,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .iv-ava { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+  .iv-ava img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+  .iv-who { font-size: 12px; color: rgba(255,255,255,0.9); }
+  .iv-who b { font-weight: 500; }
+  .iv-who em { font-style: normal; color: rgba(235,235,245,0.45); margin-left: 3px; }
+  .iv-log { height: clamp(260px, 46vh, 380px); overflow-y: auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 3px; scroll-behavior: smooth; }
+  .iv-time { align-self: center; margin: 4px 0 10px; font-size: 11px; color: rgba(235,235,245,0.45); }
+  .iv-time b { font-weight: 600; }
+  .iv-msg { position: relative; max-width: 72%; padding: 7px 12px; border-radius: 18px; font-size: 14px; line-height: 1.38; animation: ivIn .3s var(--ease) both; }
+  .iv-her { align-self: flex-start; background: #3b3b3d; color: #fff; margin-top: 8px; }
+  .iv-you { align-self: flex-end; background: #e7c48a; color: #1a130c; margin-top: 10px; }
+  .iv-her::before, .iv-you::before { content: ""; position: absolute; bottom: 0; width: 14px; height: 16px; }
+  .iv-her::before { left: -5px; background: #3b3b3d; border-bottom-right-radius: 14px 12px; }
+  .iv-you::before { right: -5px; background: #e7c48a; border-bottom-left-radius: 14px 12px; }
+  .iv-her::after, .iv-you::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 16px; background: #1e1e1e; }
+  .iv-her::after { left: -10px; border-bottom-right-radius: 10px; }
+  .iv-you::after { right: -10px; border-bottom-left-radius: 10px; }
+  .iv-note { align-self: flex-start; margin: 3px 0 0 12px; font-size: 11px; font-weight: 600; color: #30d158; animation: ivIn .3s var(--ease) .15s both; }
+  .iv-read { align-self: flex-end; margin: 3px 4px 0 0; font-size: 11px; color: rgba(235,235,245,0.45); }
+  .iv-typing { align-self: flex-start; margin-top: 8px; display: flex; gap: 4px; padding: 11px 13px; border-radius: 18px; background: #3b3b3d; }
+  .iv-typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(235,235,245,0.6); animation: ivDot 1.2s infinite ease-in-out; }
+  .iv-typing i:nth-child(2) { animation-delay: .18s; } .iv-typing i:nth-child(3) { animation-delay: .36s; }
+  .iv-ask { padding: 10px 14px 12px; border-top: 1px solid rgba(255,255,255,0.08); background: #1e1e1e; }
+  .iv-ask-label { font-size: 11px; color: rgba(235,235,245,0.5); margin: 0 2px 8px; }
+  .iv-qs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .iv-q {
+    font: 500 13px/1.3 var(--mac-font); color: #e7c48a; text-align: left; cursor: pointer;
+    padding: 6px 12px; border-radius: 16px; background: transparent; border: 1px solid rgba(231,196,138,0.5);
+    transition: background .15s var(--ease), color .15s var(--ease), opacity .2s var(--ease);
+  }
+  .iv-q:hover:not(:disabled) { background: #e7c48a; color: #1a130c; }
+  .iv-q:focus-visible { outline: 2px solid #e7c48a; outline-offset: 2px; }
+  .iv-q:disabled { opacity: .3; cursor: default; }
+  .iv-q.used { display: none; }
+  .iv-input { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+  .iv-input div { flex: 1; height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.16); font-size: 13px; color: rgba(235,235,245,0.35); }
+  .iv-input i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.12); display: grid; place-items: center; color: rgba(255,255,255,0.5); font-style: normal; font-size: 14px; }
+  .iv-done { font-size: 13px; color: rgba(235,235,245,0.6); }
+  .iv-done button { font: inherit; color: #e7c48a; background: none; border: 0; cursor: pointer; padding: 0; }
+
+  .iv-fit { align-self: start; position: sticky; top: 96px; display: flex; flex-direction: column; padding: 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
+  .iv-fit h3 { font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--ink); }
+  .iv-fit > p { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+  .iv-skills { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+  .iv-skills li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: rgba(185,173,160,0.7); transition: color .3s var(--ease); }
+  .iv-skills li i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px dashed rgba(246,240,232,0.2); display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; color: transparent; transition: all .35s cubic-bezier(.3,1.6,.5,1); }
+  .iv-skills li.on { color: var(--ink); }
+  .iv-skills li.on i { border: 0; background: var(--gold); color: #1a130c; transform: scale(1.08); }
+  .iv-meter { padding-top: 20px; }
+  .iv-meter-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .iv-meter-top b { font-family: var(--serif); font-size: 18px; color: var(--ink); }
+  .iv-meter-top span { font-size: 13px; font-weight: 700; color: var(--gold); }
+  .iv-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .iv-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width .7s var(--ease); }
+  .iv-hire { margin-top: 18px; justify-content: center; width: 100%; opacity: .45; pointer-events: none; transition: opacity .4s var(--ease), box-shadow .4s var(--ease); }
+  .iv-fit.full .iv-hire { opacity: 1; pointer-events: auto; box-shadow: 0 0 0 1px rgba(255,241,214,0.4), 0 0 40px rgba(231,196,138,0.35); }
+  .iv-fit.full { border-color: rgba(231,196,138,0.45); }
+
+  @keyframes ivIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes ivDot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  @media (max-width: 900px) {
+    .iv-grid { grid-template-columns: 1fr; }
+    .iv-log { height: 340px; }
+    .iv-msg { max-width: 86%; }
+    .iv-grid { max-width: 560px; }
+  }
+
+  /* Last page: two ways to start */
+  .start { padding: clamp(72px, 10vh, 120px) clamp(20px, 4vw, 48px) clamp(80px, 12vh, 140px); scroll-margin-top: 70px; position: relative; isolation: isolate; overflow: hidden;
+    background: linear-gradient(180deg, var(--s5) 0%, #211912 100%); }
+  /* slow warm haze behind each lower section; JS drifts it slower than the page */
+  .value::before, .interview::before, .start::before {
+    content: ""; position: absolute; left: 10%; right: 10%; top: 10%; height: 70%; z-index: -1; pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(96, 70, 48, 0.32), transparent 70%);
+    transform: translate3d(0, var(--py, 0px), 0); will-change: transform;
+  }
+  .interview::before { left: -10%; right: 40%; background: radial-gradient(50% 50% at 50% 50%, rgba(80, 62, 46, 0.28), transparent 70%); }
+  .start::before { left: 30%; right: -10%; }
+  /* soft rise-in for headings and blocks */
+  .rv { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--d, 0s); }
+  .rv.in { opacity: 1; transform: none; }
+  .start-in { max-width: 980px; margin: 0 auto; }
+  .start-head { text-align: center; }
+  .start-head h2 { margin-top: 14px; font-family: var(--serif); font-weight: 500; line-height: 1.05; letter-spacing: -0.035em; font-size: clamp(34px, 5vw, 62px); color: var(--ink); }
+  .start-head p { max-width: 520px; margin: 16px auto 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+  .start-grid { margin-top: clamp(36px, 5vh, 56px); display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .path {
+    position: relative; display: flex; flex-direction: column; padding: 28px 26px 26px; border-radius: 22px;
+    background: var(--glass); border: 1px solid var(--line);
+    transition: border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .path.rv { transition: opacity 1s var(--ease) var(--d, 0s), transform 1.1s var(--ease) var(--d, 0s), border-color .3s var(--ease); }
+  .path.rv.in { transition: opacity 1s var(--ease) var(--d, 0s), transform .4s var(--ease), border-color .3s var(--ease); }
+  .path:hover { border-color: rgba(231,196,138,0.45); transform: translateY(-2px); }
+  .path-pick { border-color: rgba(231,196,138,0.4); box-shadow: 0 0 0 1px rgba(231,196,138,0.15), 0 30px 70px rgba(0,0,0,0.35); }
+  .path-badge.path-free { background: var(--frame); color: var(--gold); border: 1px solid rgba(231,196,138,0.55); }
+  .path-badge { position: absolute; top: -12px; right: 22px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: var(--gold); color: #1a130c; }
+  .path-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(231,196,138,0.12); color: var(--gold); }
+  .path h3 { margin-top: 18px; font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.1; color: var(--ink); }
+  .path > p { margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .path ul { list-style: none; margin: 18px 0 24px; padding: 0; display: grid; gap: 9px; }
+  .path li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.4; color: #e9e0d4; }
+  .path li::before { content: "✓"; flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: rgba(231,196,138,0.15); color: var(--gold); }
+  .path .btn { margin-top: auto; justify-content: center; }
+  @media (max-width: 760px) { .start-grid { grid-template-columns: 1fr; } }
+  /* "Chat with me": iMessage-style chat from the Marketing Automation portfolio */
+  .lc { --blue:#0A84FF; --grey:#E9E9EB; width:100%; max-width:520px; margin:clamp(32px,5vh,48px) auto 0; text-align:left;
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Inter,sans-serif;
+    background:#fff; border-radius:28px; overflow:hidden; border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.85), 0 0 0 1px rgba(231,196,138,.12);
+    display:flex; flex-direction:column; animation:lcIn .5s var(--ease); scroll-margin-top:90px; }
+  .lc[hidden] { display:none; }
+  @keyframes lcIn { from { opacity:0; transform:translateY(18px) scale(.98); } to { opacity:1; transform:none; } }
+  .lc-head { display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 16px 12px; background:rgba(246,246,248,.95); border-bottom:1px solid #e5e5ea; position:relative; }
+  .lc-avatar { width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:1rem; color:#fff; background:linear-gradient(180deg,#a5adbb,#858c98); }
+  .lc-who b { font-size:.82rem; font-weight:500; color:#000; }
+  .lc-close { position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:50%; border:none; background:#e5e5ea; color:#3c3c43; cursor:pointer; font-size:16px; line-height:1; display:flex; align-items:center; justify-content:center; }
+  .lc-close:hover { background:#d1d1d6; }
+  .lc-log { height:min(380px,52vh); overflow-y:auto; padding:16px 14px 10px; display:flex; flex-direction:column; gap:3px; scroll-behavior:smooth; background:#fff; }
+  .lc-msg { position:relative; max-width:76%; padding:8px 13px; border-radius:19px; font-size:.97rem; line-height:1.35; overflow-wrap:anywhere; white-space:pre-wrap; animation:lcPop .32s cubic-bezier(.2,.9,.3,1.25); }
+  @keyframes lcPop { from { opacity:0; transform:translateY(8px) scale(.9); } to { opacity:1; transform:none; } }
+  .lc-msg.in { align-self:flex-start; background:var(--grey); color:#000; transform-origin:left bottom; }
+  .lc-msg.out { align-self:flex-end; background:var(--blue); color:#fff; transform-origin:right bottom; }
+  .lc-msg.tail::before, .lc-msg.tail::after { content:""; position:absolute; bottom:0; height:20px; }
+  .lc-msg.in.tail::before { left:-7px; width:20px; background:var(--grey); border-bottom-right-radius:16px 14px; }
+  .lc-msg.in.tail::after { left:-10px; width:10px; background:#fff; border-bottom-right-radius:10px; }
+  .lc-msg.out.tail::before { right:-7px; width:20px; background:var(--blue); border-bottom-left-radius:16px 14px; }
+  .lc-msg.out.tail::after { right:-10px; width:10px; background:#fff; border-bottom-left-radius:10px; }
+  .lc-msg.in + .lc-msg.out, .lc-msg.out + .lc-msg.in { margin-top:10px; }
+  .lc-msg.error { background:#FFE5E3; color:#9f1d14; }
+  .lc-msg.error.tail::before { background:#FFE5E3; }
+  .lc-receipt { align-self:flex-end; margin:2px 4px 6px 0; font-size:.68rem; font-weight:500; color:#8e8e93; }
+  .lc-typing { align-self:flex-start; display:flex; gap:4px; padding:12px 14px; border-radius:19px; background:var(--grey); animation:lcPop .25s var(--ease); }
+  .lc-typing i { width:7px; height:7px; border-radius:50%; background:#8e8e93; animation:lcBlink 1.2s infinite ease-in-out; }
+  .lc-typing i:nth-child(2) { animation-delay:.2s; } .lc-typing i:nth-child(3) { animation-delay:.4s; }
+  @keyframes lcBlink { 0%,60%,100% { opacity:.3; transform:translateY(0); } 30% { opacity:1; transform:translateY(-2px); } }
+  .lc-bar { display:flex; align-items:flex-end; gap:8px; padding:8px 10px 12px; border-top:1px solid #f0f0f2; background:#fff; }
+  .lc-bar textarea { flex:1; min-width:0; resize:none; overflow-y:hidden; max-height:120px; font:inherit; font-size:1rem; line-height:1.3; color:#000; padding:7px 14px; border-radius:19px; border:1px solid #d1d1d6; background:#fff; outline:none; transition:border-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .lc-bar textarea:focus { border-color:#a7c8f5; box-shadow:0 0 0 3px rgba(10,132,255,.18); }
+  .lc-bar textarea::placeholder { color:#a1a1a6; }
+  .lc-bar textarea:disabled { background:#f6f6f8; }
+  .lc-send { flex:none; width:34px; height:34px; border-radius:50%; border:none; cursor:pointer; background:var(--blue); display:flex; align-items:center; justify-content:center; transition:opacity .2s var(--ease), transform .2s var(--ease); }
+  .lc-send svg { width:18px; height:18px; stroke:#fff; stroke-width:2.6; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .lc-send:disabled { opacity:.35; cursor:default; }
+  .lc-send:not(:disabled):active { transform:scale(.92); }
+  .lc.done .lc-bar { display:none; }
+  @media (prefers-reduced-motion: reduce) { .lc, .lc-msg, .lc-typing, .lc-typing i { animation:none !important; } .lc-log { scroll-behavior:auto; } }
+
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Tablet */
+  /* ---------- Intro: badge card ---------- */
+  .intro {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(45% 55% at 50% 50%, rgba(58, 43, 31, 0.55), transparent 75%),
+      linear-gradient(180deg, var(--s1) 0%, var(--s1) 100%);
+    display: grid; place-items: center;
+    isolation: isolate;
+  }
+  .ghost {
+    position: absolute; left: 0; right: 0; z-index: -1;
+    font-family: var(--serif); font-weight: 500; text-transform: uppercase;
+    font-size: clamp(64px, 12.5vw, 200px); line-height: 0.82; letter-spacing: -0.01em;
+    color: rgba(246, 240, 232, 0.022);
+    white-space: nowrap; text-align: center; user-select: none;
+    opacity: 0; transition: opacity 3s var(--ease);
+  }
+  .ghost.on { opacity: 1; }
+  .ghost > span { display: block; }
+  .ghost > span + span { color: transparent; -webkit-text-stroke: 1px rgba(246, 240, 232, 0.035); }
+  .ghost-top { top: 3%; }
+  .ghost-bottom { bottom: 3%; }
+
+  .badge-wrap {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  .badge {
+    position: relative;
+    width: min(340px, 78vw);
+    padding: 10px;
+    border-radius: 34px;
+    background: linear-gradient(180deg, rgba(247,220,174,0.9), rgba(201,160,98,0.85));
+    box-shadow:
+      0 0 0 1px rgba(255,241,214,0.5),
+      0 0 30px rgba(231,196,138,0.45),
+      0 0 90px rgba(231,196,138,0.25),
+      0 40px 80px rgba(0,0,0,0.55);
+  }
+  .badge-inner {
+    position: relative; overflow: hidden;
+    border-radius: 26px;
+    aspect-ratio: 3 / 4;
+    background: #cfd2d4;
+  }
+  .badge-inner img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 12%;
+  }
+  .badge-inner::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgba(23,18,14,0.55) 68%, #1d1510 100%);
+  }
+  .badge-text {
+    position: absolute; left: 22px; right: 22px; bottom: 22px; z-index: 1;
+  }
+  .badge-name {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--serif); font-weight: 500; font-size: 32px; line-height: 1; letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .verified {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    background: var(--gold); color: #1a130c;
+  }
+  .badge-role {
+    margin-top: 8px;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+    color: #e9dccb;
+  }
+
+
+  /* Entrance (spotlight): dark page, gold light rises on her photo, then every line types out */
+  .spot {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(32% 42% at 50% 50%, rgba(231,196,138,0.28), rgba(231,196,138,0.06) 55%, transparent 75%);
+    opacity: 0; transform: scale(.6);
+    animation: spotOn 1.8s var(--ease) .2s forwards;
+  }
+  .intro::after {
+    content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background: #070504;
+    animation: fadeOut 1.4s var(--ease) .1s forwards;
+  }
+  .badge { box-shadow: 0 40px 80px rgba(0,0,0,0.55); animation: glowOn 1.8s var(--ease) .5s forwards; }
+  .badge-inner img { filter: brightness(.15) saturate(.6); animation: lightUp 1.8s var(--ease) .4s forwards; }
+  .badge-name { font-size: 32px; }
+  .badge-role { font-size: 14px; line-height: 1.4; }
+  .verified { transform: scale(0); }
+  .verified.on { animation: pop .45s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .scroll-hint { opacity: 0; }
+  .scroll-hint.on { animation: fadeIn .8s var(--ease) forwards; }
+
+  /* typewriter: full text reserves the space, typed text sits on top */
+  .tw { position: relative; display: inline-block; }
+  .tw-full { visibility: hidden; }
+  .tw-out { position: absolute; left: 0; top: 0; white-space: pre; }
+  .ghost .tw-out { left: 0; }
+  .caret::after {
+    content: ""; display: inline-block; width: 2px; height: 0.9em; margin-left: 3px;
+    vertical-align: -0.08em; background: var(--gold); animation: blink .8s steps(1) infinite;
+  }
+
+  @keyframes spotOn { to { opacity: 1; transform: none; } }
+  @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+  @keyframes lightUp { to { filter: none; } }
+  @keyframes glowOn { to { box-shadow: 0 0 0 1px rgba(255,241,214,0.5), 0 0 30px rgba(231,196,138,0.45), 0 0 90px rgba(231,196,138,0.25), 0 40px 80px rgba(0,0,0,0.55); } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes pop { to { transform: scale(1); } }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .scroll-hint {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .scroll-hint i {
+    width: 22px; height: 34px; border-radius: 12px; border: 1.5px solid rgba(246,240,232,0.35); position: relative;
+  }
+  .scroll-hint i::after {
+    content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px;
+    border-radius: 2px; background: var(--gold); animation: wheel 1.8s ease-in-out infinite;
+  }
+  @keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(10px); } }
+
+  .nav-toggle { display: none; }
+  @media (max-width: 1080px) {
+    .nav-links { display: none; }
+    .nav-cta { display: flex; align-items: center; gap: 10px; }
+    .nav-toggle { display: grid; place-content: center; gap: 5px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,0.04); cursor: pointer; }
+    .nav-toggle span { display: block; width: 16px; height: 1.5px; border-radius: 2px; background: var(--ink); transition: transform .3s var(--ease); }
+    .nav.open .nav-toggle span:first-child { transform: translateY(3.25px) rotate(45deg); }
+    .nav.open .nav-toggle span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+    .nav.open .nav-links {
+      display: flex; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 12px; right: 12px; margin-top: 6px;
+      padding: 8px; border-radius: 18px; background: rgba(23,18,14,0.97); border: 1px solid var(--line);
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      animation: navDrop .25s var(--ease);
+    }
+    .nav.open .nav-links a { padding: 14px 16px; border-radius: 12px; font-size: 16px; color: var(--ink); }
+    .nav.open .nav-links a:hover, .nav.open .nav-links a.on { background: rgba(231,196,138,0.08); }
+    .nav.open .nav-links a::after { display: none; }
+    .roles { column-gap: 40px; }
+    .role h3 { font-size: 19px; }
+  }
+  @keyframes navDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* Mobile: stack */
+  @media (max-width: 760px) {
+    .intro { min-height: 560px; }
+    .badge-name { font-size: 32px; }
+    .hero { min-height: auto; }
+    .nav .btn-ghost { display: none; }
+    .roles { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; padding: 8px 20px 40px; }
+    .roles-lines { display: none; }
+    .role-me { align-self: center; width: 180px; height: 180px; flex: none; margin-bottom: 58px; }
+    .role-l, .role-r { justify-self: auto; text-align: left; max-width: none; }
+    .role { padding-left: 22px; }
+    .role::before { content: ""; position: absolute; left: 10px; top: 20px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .rv { opacity: 1 !important; transform: none !important; }
+    .role, .spot, .scroll-hint { opacity: 1; transform: none; }
+    .intro::after { display: none; }
+    .spot, .verified { transform: none; }
+    .badge-inner img { filter: none; }
+  }
+
+  /* Footer: one dark strip, same colour as the pinned top bar */
+  .foot { background: rgba(13, 11, 9, 0.96); border-top: 1px solid var(--line); padding: 26px clamp(20px, 4vw, 48px); }
+  .foot-in { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+  .foot-brand { display: flex; align-items: center; gap: 12px; }
+  .foot-brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 1.5px solid var(--gold-deep); }
+  .foot-brand b { display: block; font-family: var(--serif); font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); line-height: 1.1; }
+  .foot-brand span { font-size: 13px; color: var(--muted); }
+  .foot-mid { font-size: 13px; color: var(--muted); text-align: center; }
+  .foot-copy { font-size: 12.5px; color: rgba(185, 173, 160, 0.7); text-align: right; }
+  @media (max-width: 760px) { .foot-in { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; } .foot-copy { text-align: center; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="intro" aria-label="Meet Leadia">
+    <h1 class="sr-only">Hi, I'm Leadia, your AI lead qualification agent.</h1>
+    <div class="spot" aria-hidden="true"></div>
+    <div class="ghost ghost-top" aria-hidden="true"><span><span class="tw" data-tw="Every lead"></span></span><span><span class="tw" data-tw="Every lead"></span></span></div>
+    <div class="ghost ghost-bottom" aria-hidden="true"><span><span class="tw" data-tw="Qualified"></span></span><span><span class="tw" data-tw="Qualified"></span></span></div>
+
+    <div class="badge-wrap">
+      <div class="badge">
+        <div class="badge-inner">
+          <img src="assets/leadia-photo.webp" alt="Leadia, smiling, arms folded" width="736" height="1104" fetchpriority="high">
+          <div class="badge-text">
+            <div class="badge-name"><span class="tw" data-tw="Hi, I'm Leadia"></span>
+              <span class="verified" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+              </span>
+            </div>
+            <div class="badge-role"><span class="tw" data-tw="I'm your AI lead qualification agent."></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a class="scroll-hint" href="#hello"><i aria-hidden="true"></i>Scroll to meet her</a>
+  </section>
+
+  <section class="hero" id="hello">
+    <header class="nav">
+      <a class="brand" href="#" aria-label="Leadia home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          <img src="assets/leadia-photo.webp" alt="" width="30" height="30">
+        </span>
+        Leadia
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="#hello">What she does</a>
+        <a href="#value">Your team</a>
+        <a href="#interview">Ask her</a>
+        <a href="#start">Free guide</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost" href="#">Watch demo</a>
+        <a class="btn btn-gold" href="#start">Hire Leadia</a>
+        <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+      </div>
+    </header>
+
+    <section class="roles" aria-labelledby="roles-title">
+      <h2 class="sr-only" id="roles-title">What Leadia does for you</h2>
+      <svg class="roles-lines" aria-hidden="true"></svg>
+
+      <figure class="role-me">
+        <img src="assets/leadia-photo.webp" alt="Leadia, smiling, arms folded" width="736" height="1104" loading="lazy">
+        <figcaption>Leadia</figcaption>
+      </figure>
+
+      <div class="role role-l r1"><span class="role-n">01</span><h3>Checks every lead</h3><p>Every website form and inbox email comes to her first.</p></div>
+      <div class="role role-r r2"><span class="role-n">02</span><h3>Stops duplicates</h3><p>Checks the lead log and your CRM so nobody is handled twice.</p></div>
+      <div class="role role-l r3"><span class="role-n">03</span><h3>Scores the fit</h3><p>Matches each lead to your services and service area.</p></div>
+      <div class="role role-r r4"><span class="role-n">04</span><h3>Asks once</h3><p>One short email for any missing details, then she rescores.</p></div>
+      <div class="role role-l r5"><span class="role-n">05</span><h3>Fills your CRM</h3><p>Only qualified leads are added, nothing else.</p></div>
+      <div class="role role-r r6"><span class="role-n">06</span><h3>Briefs your team</h3><p>A short Slack summary for every lead: what came in and why.</p></div>
+    </section>
+
+  </section>
+
+  <section class="value" id="value" aria-labelledby="value-title">
+    <div class="value-in">
+      <h2 id="value-title" class="rv">Your team gets its time back</h2>
+      <ol class="pcards">
+        <li class="pcard">
+          <div class="pc-inner">
+            <div class="pc-face pc-front"><div class="pc-frame">
+              <span class="pc-corner">01</span>
+              <div class="pc-body"><span class="pc-tag">Before</span><span class="pc-who">Your sales team</span><span class="pc-text">Hours calling job seekers, suppliers and people outside your area.</span></div>
+              <span class="pc-corner end" aria-hidden="true">01</span>
+            </div></div>
+            <div class="pc-face pc-back"><div class="pc-frame">
+              <span class="pc-corner">01</span>
+              <div class="pc-body"><span class="pc-tag">With Leadia</span><span class="pc-who">Your sales team</span><span class="pc-text">They only call real buyers, and save hours every week.</span></div>
+              <span class="pc-corner end" aria-hidden="true">01</span>
+            </div></div>
+          </div>
+          <button class="pc-flip" type="button" aria-label="Flip the your sales team card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
+        </li>
+        <li class="pcard">
+          <div class="pc-inner">
+            <div class="pc-face pc-front"><div class="pc-frame">
+              <span class="pc-corner">02</span>
+              <div class="pc-body"><span class="pc-tag">Before</span><span class="pc-who">Your whole team</span><span class="pc-text">Everyone pulled into sorting junk enquiries and chasing dead ends.</span></div>
+              <span class="pc-corner end" aria-hidden="true">02</span>
+            </div></div>
+            <div class="pc-face pc-back"><div class="pc-frame">
+              <span class="pc-corner">02</span>
+              <div class="pc-body"><span class="pc-tag">With Leadia</span><span class="pc-who">Your whole team</span><span class="pc-text">Everyone chasing what actually matters: real customers and real work.</span></div>
+              <span class="pc-corner end" aria-hidden="true">02</span>
+            </div></div>
+          </div>
+          <button class="pc-flip" type="button" aria-label="Flip the your whole team card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
+        </li>
+        <li class="pcard">
+          <div class="pc-inner">
+            <div class="pc-face pc-front"><div class="pc-frame">
+              <span class="pc-corner">03</span>
+              <div class="pc-body"><span class="pc-tag">Before</span><span class="pc-who">Your CRM</span><span class="pc-text">Cluttered with junk contacts and the same lead twice.</span></div>
+              <span class="pc-corner end" aria-hidden="true">03</span>
+            </div></div>
+            <div class="pc-face pc-back"><div class="pc-frame">
+              <span class="pc-corner">03</span>
+              <div class="pc-body"><span class="pc-tag">With Leadia</span><span class="pc-who">Your CRM</span><span class="pc-text">Clean, with qualified leads only and no duplicates.</span></div>
+              <span class="pc-corner end" aria-hidden="true">03</span>
+            </div></div>
+          </div>
+          <button class="pc-flip" type="button" aria-label="Flip the your crm card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Flip</button>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="interview" id="interview" aria-labelledby="iv-title">
+    <div class="iv-in">
+      <div class="iv-head">
+        <span class="value-eyebrow rv">Ask her anything</span>
+        <h2 id="iv-title" class="rv" style="--d:.08s">Get to know Leadia in a minute</h2>
+        <p class="rv" style="--d:.16s">Ask her how she'd handle your leads, and watch how well she matches your business.</p>
+      </div>
+
+      <div class="iv-grid rv" style="--d:.22s">
+        <div class="iv-chat">
+          <div class="iv-bar-top" aria-hidden="true"><div class="iv-lights"><i></i><i></i><i></i></div><span>Messages</span></div>
+          <div class="iv-top">
+            <div class="iv-ava"><img src="assets/leadia-photo.webp" alt="" loading="lazy"></div>
+            <div class="iv-who"><b>Leadia</b><em>›</em></div>
+          </div>
+          <div class="iv-log" id="iv-log" aria-live="polite"></div>
+          <div class="iv-ask">
+            <div class="iv-ask-label" id="iv-ask-label">Tap a question to ask her</div>
+            <div class="iv-qs" id="iv-qs"></div>
+            <div class="iv-input" aria-hidden="true"><div>iMessage</div><i>↑</i></div>
+          </div>
+        </div>
+
+        <aside class="iv-fit" id="iv-fit" aria-label="How Leadia matches your business">
+          <h3>Your match</h3>
+          <p>How she fits your business.</p>
+          <ul class="iv-skills" id="iv-skills"></ul>
+          <div class="iv-meter">
+            <div class="iv-meter-top"><b id="iv-score">0 of 6</b><span id="iv-verdict">Ask to begin</span></div>
+            <div class="iv-bar" role="progressbar" aria-label="Your match" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="iv-bar"><i></i></div>
+            <a class="btn btn-gold iv-hire" href="#start">Start with Leadia
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="start" id="start" aria-labelledby="start-title">
+    <div class="start-in">
+      <div class="start-head">
+        <span class="value-eyebrow rv">Ready when you are</span>
+        <h2 id="start-title" class="rv" style="--d:.08s">Two ways to start with Leadia</h2>
+        <p class="rv" style="--d:.16s">Set her up yourself in n8n with my free guide, or let me set her up to match your business.</p>
+      </div>
+      <div class="start-grid">
+        <article class="path rv" style="--d:.24s">
+          <div class="path-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
+          </div>
+          <span class="path-badge path-free">Free</span>
+          <h3>Set her up yourself</h3>
+          <p>Follow my free n8n step-by-step setup guide to build Leadia your own way.</p>
+          <ul>
+            <li>Every step of the Leadia workflow, explained</li>
+            <li>Step-by-step guide to connect Gmail, your CRM and Slack</li>
+            <li>Go live on your own schedule</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://buy.polar.sh/polar_cl_GVeNvNObL4ly8L0vvj0h05T9wiDrtRma43muN0Qu8ZP" target="_blank" rel="noopener" id="start-guide">Get the free setup guide
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+          </a>
+        </article>
+
+        <article class="path path-pick rv" style="--d:.36s">
+          <span class="path-badge">Done for you</span>
+          <div class="path-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+          </div>
+          <h3>Let me set her up for you</h3>
+          <p>Tell me about your business and I'll customise Leadia to match it.</p>
+          <ul>
+            <li>Customised to match your business</li>
+            <li>Set up on your own servers</li>
+            <li>Guidance until she's up and running with all your tools</li>
+          </ul>
+          <a class="btn btn-gold" href="#chat" id="start-chat" aria-controls="chat" aria-expanded="false">Chat with me
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </article>
+      </div>
+
+      <!-- iMessage-style chat (from the Marketing Automation portfolio): asks for first name, email and business details, then sends them through Web3Forms -->
+      <section class="lc" id="chat" aria-label="Message Dilshi about Leadia" hidden>
+        <header class="lc-head">
+          <span class="lc-avatar" aria-hidden="true">DS</span>
+          <span class="lc-who"><b>Dilshi Sumedha</b></span>
+          <button class="lc-close" type="button" id="lc-close" aria-label="Close chat">&times;</button>
+        </header>
+        <div class="lc-log" id="lc-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <form class="lc-bar" id="lc-form" novalidate>
+          <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="sr-only" for="lc-input" id="lc-label">Your first name</label>
+          <textarea id="lc-input" rows="1" placeholder="iMessage" autocomplete="given-name" disabled></textarea>
+          <button class="lc-send" type="submit" aria-label="Send" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+          </button>
+        </form>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="assets/leadia-photo.webp" alt="" loading="lazy">
+      <div><b>Leadia</b><span>AI lead qualification agent</span></div>
+    </div>
+    <p class="foot-mid">Runs as an n8n workflow</p>
+    <p class="foot-copy">&copy; 2026 Leadia. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  // Intro typewriter: name, then role, then the background words fade in softly.
+  (function () {
+    var els = Array.prototype.slice.call(document.querySelectorAll('.intro .tw'));
+    els.forEach(function (el) {
+      var t = el.getAttribute('data-tw');
+      el.innerHTML = '<span class="tw-full"></span><span class="tw-out"></span>';
+      el.firstChild.textContent = t;
+    });
+    // background words: no typing, they just fade in quietly
+    els.forEach(function (el) { if (el.closest('.ghost')) el.lastChild.textContent = el.getAttribute('data-tw'); });
+    var ghosts = document.querySelectorAll('.intro .ghost');
+    var tick = document.querySelector('.intro .verified');
+    var hint = document.querySelector('.intro .scroll-hint');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      els.forEach(function (el) { el.lastChild.textContent = el.getAttribute('data-tw'); });
+      ghosts.forEach(function (g) { g.classList.add('on'); });
+      tick.classList.add('on'); hint.classList.add('on'); return;
+    }
+    function type(el, speed) {
+      return new Promise(function (done) {
+        var t = el.getAttribute('data-tw'), i = 0, out = el.lastChild;
+        out.classList.add('caret');
+        (function step() {
+          out.textContent = t.slice(0, ++i);
+          if (i < t.length) setTimeout(step, speed + Math.random() * speed * 0.6);
+          else setTimeout(function () { out.classList.remove('caret'); done(); }, 250);
+        })();
+      });
+    }
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var name = els[4], role = els[5];
+    wait(1700)
+      .then(function () { return type(name, 70); })
+      .then(function () { tick.classList.add('on'); return wait(250); })
+      .then(function () { return type(role, 38); })
+      .then(function () { ghosts.forEach(function (g) { g.classList.add('on'); }); return wait(600); })
+      .then(function () { hint.classList.add('on'); });
+  })();
+</script>
+<script>
+  // Page swap: from the intro, one scroll (wheel, swipe, arrow keys or the scroll hint) does not slide
+  // down. The intro fades and sinks back while the next page fades in over it, and the photo card
+  // shrinks and flies into the round logo, where it stays. At the top of the next page, scrolling up
+  // swaps back the same way.
+  (function () {
+    var intro = document.querySelector('.intro');
+    var hero = document.querySelector('.intro + .hero');
+    var wrap = document.querySelector('.intro .badge-wrap');
+    var from = document.querySelector('.intro .badge-inner');
+    var mark = document.querySelector('.brand-mark');
+    var hint = document.querySelector('.intro .scroll-hint');
+    if (!intro || !hero || !wrap || !from || !mark) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { mark.classList.add('has-photo'); return; }
+
+    var fly = document.createElement('div');
+    fly.className = 'flyer';
+    fly.innerHTML = '<img src="assets/leadia-photo.webp" alt="">';
+    document.body.appendChild(fly);
+
+    var DUR = 1100, busy = false, coolUntil = 0;
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var H = function () { return intro.offsetHeight; };
+    var atIntro = function () { return window.scrollY < 2; };
+    var atHeroTop = function () { return Math.abs(window.scrollY - H()) < 4; };
+
+    function lock(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; }
+
+    // draw one frame of the swap; e goes 0 (intro) to 1 (next page); y = current scroll
+    function frame(e, y, a, b) {
+      intro.style.transform = 'translateY(' + y + 'px) scale(' + (1 - 0.08 * e) + ')';
+      intro.style.opacity = String(1 - e);
+      intro.style.visibility = '';
+      hero.style.transform = 'translateY(' + (y - H()) + 'px)';
+      hero.style.opacity = String(e);
+      fly.style.visibility = 'visible';
+      fly.style.width = lerp(a.width, b.width, e) + 'px';
+      fly.style.height = lerp(a.height, b.height, e) + 'px';
+      fly.style.transform = 'translate(' + lerp(a.left, b.left, e) + 'px,' + lerp(a.top, b.top, e) + 'px)';
+      fly.style.borderRadius = lerp(26, b.width / 2, e) + 'px';
+      wrap.style.opacity = String(1 - Math.min(e * 3, 1));
+      mark.classList.remove('has-photo');
+    }
+
+    function settle(onHero) {
+      intro.style.transform = ''; intro.style.opacity = '';
+      intro.style.visibility = onHero ? 'hidden' : '';
+      hero.style.transform = ''; hero.style.opacity = '';
+      fly.style.visibility = 'hidden';
+      wrap.style.opacity = onHero ? '0' : '';
+      mark.classList.toggle('has-photo', onHero);
+    }
+
+    function swap(down) {
+      if (busy) return;
+      busy = true; lock(true);
+      var y = window.scrollY;
+      // measure both ends of the photo's flight in the resting layout of each page
+      settle(false); intro.style.transform = 'translateY(' + y + 'px)';
+      var a = from.getBoundingClientRect();
+      hero.style.transform = 'translateY(' + (y - H()) + 'px)';
+      var b = mark.getBoundingClientRect();
+      var t0 = performance.now();
+      (function tick(now) {
+        var t = Math.min((now - t0) / DUR, 1), e = ease(t);
+        frame(down ? e : 1 - e, y, a, b);
+        if (t < 1) return requestAnimationFrame(tick);
+        settle(down);
+        window.scrollTo({ top: down ? H() : 0, behavior: 'instant' });
+        lock(false); busy = false; coolUntil = performance.now() + 700;
+      })(t0);
+    }
+
+    function want(dir) {
+      if (busy || performance.now() < coolUntil) return true;    // swallow leftover momentum
+      if (dir > 0 && atIntro()) { swap(true); return true; }
+      if (dir < 0 && atHeroTop()) { swap(false); return true; }
+      return false;
+    }
+
+    window.addEventListener('wheel', function (ev) {
+      if (Math.abs(ev.deltaY) < 2) return;
+      var dir = ev.deltaY > 0 ? 1 : -1;
+      var inZone = atIntro() || atHeroTop() || busy || performance.now() < coolUntil;
+      if (inZone && want(dir)) ev.preventDefault();
+    }, { passive: false });
+
+    var ty = null;
+    window.addEventListener('touchstart', function (ev) { ty = ev.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', function (ev) {
+      if (ty === null) return;
+      var d = ty - ev.touches[0].clientY;
+      if (Math.abs(d) < 24) { if (busy || atIntro()) ev.preventDefault(); return; }
+      var dir = d > 0 ? 1 : -1; ty = null;
+      if ((atIntro() || atHeroTop() || busy) && want(dir)) ev.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('keydown', function (ev) {
+      var down = ['ArrowDown', 'PageDown', ' '].indexOf(ev.key) > -1;
+      var up = ['ArrowUp', 'PageUp'].indexOf(ev.key) > -1;
+      if (!down && !up) return;
+      if (/input|textarea|select/i.test((ev.target.tagName || ''))) return;
+      if ((atIntro() || atHeroTop() || busy) && want(down ? 1 : -1)) ev.preventDefault();
+    });
+
+    if (hint) hint.addEventListener('click', function (ev) { ev.preventDefault(); if (atIntro()) swap(true); });
+
+    // if the page lands somewhere else (scrollbar drag, reload, link), just show the right state
+    window.addEventListener('scroll', function () { if (!busy) settle(window.scrollY >= H() - 2); }, { passive: true });
+    settle(window.scrollY >= H() - 2);
+  })();
+</script>
+<script>
+  // Second page: draw a line from Leadia to each role, then show the role, one by one.
+  (function () {
+    var box = document.querySelector('.roles');
+    if (!box) return;
+    var svg = box.querySelector('.roles-lines');
+    var me = box.querySelector('.role-me');
+    var roles = Array.prototype.slice.call(box.querySelectorAll('.role'));
+    var NS = 'http://www.w3.org/2000/svg';
+    var groups = roles.map(function () {
+      var g = document.createElementNS(NS, 'g');
+      g.innerHTML = '<path/><circle r="3.5"/>';
+      svg.appendChild(g);
+      return g;
+    });
+    var shown = 0;
+
+    function layout() {
+      var b = box.getBoundingClientRect(), m = me.getBoundingClientRect();
+      var cx = m.left + m.width / 2 - b.left, cy = m.top + m.height / 2 - b.top, r = m.width / 2 + 10;
+      roles.forEach(function (el, i) {
+        var c = el.getBoundingClientRect(), left = el.classList.contains('role-l');
+        var ax = (left ? c.right + 10 : c.left - 10) - b.left, ay = c.top + c.height / 2 - b.top;
+        var dx = ax - cx, dy = ay - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        var sx = cx + dx / d * r, sy = cy + dy / d * r;
+        var path = groups[i].firstChild, dot = groups[i].lastChild;
+        path.setAttribute('d', 'M' + sx + ' ' + sy + ' C' + (sx + ax) / 2 + ' ' + sy + ' ' + (sx + ax) / 2 + ' ' + ay + ' ' + ax + ' ' + ay);
+        dot.setAttribute('cx', ax); dot.setAttribute('cy', ay);
+        var len = path.getTotalLength();
+        path.style.strokeDasharray = len;
+        if (i >= shown) path.style.strokeDashoffset = len; else path.style.strokeDashoffset = 0;
+      });
+    }
+
+    function showAll() {
+      shown = roles.length;
+      roles.forEach(function (el, i) { el.classList.add('on'); groups[i].classList.add('on'); });
+      layout();
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { showAll(); return; }
+    layout();
+    window.addEventListener('resize', layout);
+
+    var started = false;
+    function play() {
+      if (started) return; started = true;
+      roles.forEach(function (el, i) {
+        setTimeout(function () {
+          shown = i + 1;
+          groups[i].classList.add('on');
+          groups[i].firstChild.style.strokeDashoffset = 0;
+          setTimeout(function () { el.classList.add('on'); setTimeout(layout, 600); }, 380);
+        }, 700 + i * 520);
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) {
+        es.forEach(function (e) { if (e.isIntersecting) { play(); o.disconnect(); } });
+      }, { threshold: 0.35 }).observe(box);
+    } else { play(); }
+  })();
+</script>
+<script>
+  // Team playing cards: they turn from "before" to "with Leadia" as you scroll down, and back as you scroll up.
+  // The Flip button turns a card over by hand.
+  (function () {
+    var cards = [].slice.call(document.querySelectorAll('.pcard'));
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cards.forEach(function (c) {
+      c._manual = false;
+      c._inner = c.querySelector('.pc-inner');
+      c.querySelector('.pc-flip').addEventListener('click', function () {
+        c._manual = !c._manual;
+        if (!calm) { c._inner.style.transition = 'transform .75s var(--ease)'; clearTimeout(c._t); c._t = setTimeout(function () { c._inner.style.transition = ''; }, 760); }
+        paint();
+      });
+    });
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function paint() {
+      var vh = window.innerHeight;
+      cards.forEach(function (c, i) {
+        var p = 0;
+        if (!calm) {
+          var top = c._inner.getBoundingClientRect().top;
+          var start = vh * 0.8, end = vh * 0.3;
+          p = clamp(((start - top) / (start - end) - i * 0.12) / 0.7);
+        }
+        var turn = (p + (c._manual ? 1 : 0)) % 2;
+        if (turn > 1) turn = 2 - turn;
+        c._inner.style.transform = 'rotateY(' + (turn * 180).toFixed(1) + 'deg)';
+        c._inner.style.setProperty('--g', turn.toFixed(2));
+      });
+    }
+    var queued = false;
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; paint(); }); } }, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+  })();
+
+</script>
+<script>
+  // Keep the nav bar fixed at the top from the second page down.
+  (function () {
+    var intro = document.querySelector('.intro');
+    var hero = document.querySelector('.intro + .hero');
+    var nav = hero && hero.querySelector('.nav');
+    if (!intro || !nav) return;
+    var pinned = false;
+    function check() {
+      var on = window.scrollY > intro.offsetHeight + 1;
+      if (on === pinned) return;
+      if (on) hero.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+      pinned = on;
+      hero.classList.toggle('nav-pinned', on);
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    check();
+  })();
+</script>
+<script>
+  // Get to know Leadia: pick a question, she answers, and her match with your business fills up.
+  (function () {
+    var log = document.getElementById('iv-log');
+    if (!log) return;
+    var qsBox = document.getElementById('iv-qs'), label = document.getElementById('iv-ask-label');
+    var skillsBox = document.getElementById('iv-skills'), fit = document.getElementById('iv-fit');
+    var score = document.getElementById('iv-score'), verdict = document.getElementById('iv-verdict');
+    var bar = document.getElementById('iv-bar');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var QA = [
+      { q: "A lead is outside my area. What do you do?", skill: "Checks your service area",
+        a: "I check every lead against your services and service area. If it's outside, I mark it low, keep it out of your CRM, and post a short note in Slack so your team knows why." },
+      { q: "What if a lead leaves out their phone number?", skill: "Asks once for missing details",
+        a: "I send them one short, friendly email from your business asking for it. When they reply, I score the lead again. No reply within an hour and I mark it low, but a late reply still gets a second look." },
+      { q: "Will you ever quote prices to customers?", skill: "Never talks prices",
+        a: "Never. I don't discuss prices, bookings, discounts or timelines. That conversation belongs to your team. I only ask for the details you've told me you need." },
+      { q: "What do you do when you're unsure?", skill: "Flags it when unsure",
+        a: "I don't guess. If I can't clearly judge a lead, or it's on your human review list, I mark it unsure and flag it in Slack with exactly what a person needs to decide." },
+      { q: "How do I know what you decided?", skill: "Reports every lead",
+        a: "Every lead gets a short Slack summary: what came in, what I decided and why. Every decision is logged too, so you can check my work any time." },
+      { q: "Will you edit my CRM?", skill: "Never edits your CRM",
+        a: "No. I never edit or delete anything already in your CRM. I only add new contacts, and only for qualified leads. I check for duplicates first, so nobody is added twice." }
+    ];
+    var VERDICTS = ['Ask to begin', 'Good start', 'Good start', 'Strong match', 'Strong match', 'Almost there', 'Perfect match'];
+    var asked = 0, busy = false;
+
+    function add(cls, html) {
+      var d = document.createElement('div');
+      d.className = cls; d.innerHTML = html;
+      log.appendChild(d); log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+    function update() {
+      score.textContent = asked + ' of 6';
+      verdict.textContent = VERDICTS[asked];
+      bar.firstElementChild.style.width = (asked / 6 * 100) + '%';
+      bar.setAttribute('aria-valuenow', asked);
+      fit.classList.toggle('full', asked === QA.length);
+    }
+
+    function ask(i, btn) {
+      if (busy) return;
+      busy = true;
+      Array.prototype.forEach.call(qsBox.children, function (b) { b.disabled = true; });
+      add('iv-msg iv-you', esc(QA[i].q)); btn.classList.add('used');
+      var typing = add('iv-typing', '<i></i><i></i><i></i>');
+      setTimeout(function () {
+        typing.remove();
+        add('iv-msg iv-her', esc(QA[i].a));
+        add('iv-note', '✓ ' + esc(QA[i].skill));
+        QA[i].done = true; asked++;
+        skillsBox.children[i].classList.add('on');
+        update();
+        Array.prototype.forEach.call(qsBox.children, function (b) { b.disabled = QA[+b.dataset.i].done; });
+        busy = false;
+        if (asked === QA.length) finish();
+      }, reduce ? 150 : 900 + Math.random() * 500);
+    }
+
+    function finish() {
+      setTimeout(function () {
+        add('iv-msg iv-her', "That's everything. Looks like we're a perfect match for your business. Ready when you are 🙂");
+        label.textContent = 'All answered';
+        qsBox.innerHTML = '<p class="iv-done">She answered everything. <button type="button" id="iv-restart">Ask again</button></p>';
+        document.getElementById('iv-restart').addEventListener('click', start);
+      }, reduce ? 0 : 600);
+    }
+
+    function start() {
+      asked = 0; busy = false; log.innerHTML = ''; skillsBox.innerHTML = ''; qsBox.innerHTML = '';
+      label.textContent = 'Tap a question to ask her';
+      QA.forEach(function (x, i) {
+        x.done = false;
+        var li = document.createElement('li');
+        li.innerHTML = '<i aria-hidden="true">✓</i>' + esc(x.skill);
+        skillsBox.appendChild(li);
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'iv-q'; b.dataset.i = i; b.textContent = x.q;
+        b.addEventListener('click', function () { ask(i, b); });
+        qsBox.appendChild(b);
+      });
+      add('iv-time', '<b>Today</b> 9:41 AM');
+      add('iv-msg iv-her', "Hi, I'm Leadia 👋 Ask me how I'd handle your leads. Pick a question below.");
+      update();
+    }
+    start();
+  })();
+</script>
+
+<script>
+/* "Chat with me": the iMessage-style chat from the Marketing Automation portfolio.
+   Asks for first name, email and business details, then sends them to Web3Forms,
+   which emails them to the inbox tied to the access key. The key is meant to be public. */
+(function(){
+  var WEB3FORMS_KEY = 'e1990bd0-90bc-4c83-8b69-b58bbb3be46f';
+  var open = document.getElementById('start-chat'), chat = document.getElementById('chat');
+  var log = document.getElementById('lc-log'), form = document.getElementById('lc-form');
+  var input = document.getElementById('lc-input'), label = document.getElementById('lc-label');
+  var closeBtn = document.getElementById('lc-close');
+  var send = form && form.querySelector('.lc-send');
+  if(!open || !chat || !form) return;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var data = {}, step = null, busy = false, started = false;
+  var steps = {
+    name:    {label:'Your first name', placeholder:'Your first name', ac:'given-name', mode:'text'},
+    email:   {label:'Your email address', placeholder:'Your email', ac:'email', mode:'email'},
+    message: {label:'About your business', placeholder:'iMessage', ac:'off', mode:'text'}
+  };
+  function scroll(){ log.scrollTop = log.scrollHeight; }
+  function bubble(text, side, extra){
+    var last = log.lastElementChild;
+    if(last && last.classList.contains('lc-msg') && last.classList.contains(side)) last.classList.remove('tail');
+    var b = document.createElement('div');
+    b.className = 'lc-msg ' + side + ' tail' + (extra ? ' ' + extra : '');
+    b.textContent = text; log.appendChild(b); scroll(); return b;
+  }
+  function receipt(text){
+    var r = log.querySelector('.lc-receipt'); if(r) r.remove();
+    r = document.createElement('div'); r.className = 'lc-receipt'; r.textContent = text;
+    log.appendChild(r); scroll(); return r;
+  }
+  function say(text, extra){
+    return new Promise(function(done){
+      var t = document.createElement('div');
+      t.className = 'lc-typing'; t.setAttribute('aria-hidden','true'); t.innerHTML = '<i></i><i></i><i></i>';
+      log.appendChild(t); scroll();
+      setTimeout(function(){ t.remove(); bubble(text, 'in', extra); done(); }, calm ? 150 : 650 + Math.min(text.length * 12, 700));
+    });
+  }
+  function ask(name){
+    step = name; var c = steps[name];
+    label.textContent = c.label; input.placeholder = c.placeholder;
+    input.setAttribute('autocomplete', c.ac); input.setAttribute('inputmode', c.mode);
+    input.disabled = false; input.value = ''; grow(); update(); input.focus({preventScroll:true});
+  }
+  function lock(){ input.disabled = true; send.disabled = true; }
+  function update(){ send.disabled = input.disabled || !input.value.trim(); }
+  function grow(){ input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; }
+
+  open.addEventListener('click', function(e){
+    e.preventDefault();
+    chat.hidden = false; open.setAttribute('aria-expanded','true');
+    chat.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'});
+    if(started){ if(!input.disabled) input.focus({preventScroll:true}); return; }
+    started = true; lock();
+    say("Hi there! 👋 I'm Dilshi, the person behind Leadia.")
+      .then(function(){ return say("I'll set her up to match your business. Let's start with your name."); })
+      .then(function(){ ask('name'); });
+  });
+  closeBtn.addEventListener('click', function(){
+    chat.hidden = true; open.setAttribute('aria-expanded','false'); open.focus({preventScroll:true});
+  });
+
+  input.addEventListener('input', function(){ grow(); update(); });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit',{cancelable:true})); }
+  });
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = input.value.trim();
+    if(!v || busy || input.disabled) return;
+    bubble(v, 'out'); lock();
+    if(step === 'name'){
+      data.name = v.split(/\s+/)[0];
+      say('Nice to meet you, ' + data.name + '!')
+        .then(function(){ return say("May I ask your email?"); })
+        .then(function(){ ask('email'); });
+    } else if(step === 'email'){
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){
+        say("Hmm, that email doesn't look quite right. Mind checking it?").then(function(){ ask('email'); });
+        return;
+      }
+      data.email = v;
+      say('Thanks!')
+        .then(function(){ return say('Now send me your message.'); })
+        .then(function(){ ask('message'); });
+    } else if(step === 'message'){
+      data.message = v; deliver();
+    }
+  });
+  function deliver(){
+    busy = true;
+    var r = receipt('Sending…');
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: 'New Leadia setup request from ' + data.name,
+        from_name: 'Leadia landing page',
+        name: data.name, email: data.email, message: data.message,
+        replyto: data.email,
+        botcheck: form.botcheck.checked
+      })
+    })
+    .then(function(res){ return res.json().catch(function(){ return {success:false}; }); })
+    .then(function(res){
+      if(!res.success) throw new Error(res.message || 'failed');
+      r.textContent = 'Delivered';
+      return say('Thanks, ' + data.name + "! Your requirements are on their way. I'll reply within 24 hours with how I'd set Leadia up for you.")
+        .then(function(){ chat.classList.add('done'); });
+    })
+    .catch(function(){
+      r.textContent = 'Not delivered';
+      return say("Sorry, that didn't send. Tap send to try again.", 'error')
+        .then(function(){ step = 'message'; input.disabled = false; input.value = data.message; grow(); update(); input.focus({preventScroll:true}); });
+    })
+    .then(function(){ busy = false; });
+  }
+})();
+</script>
+
+<script>
+/* nav links: smooth scroll to each section and underline the one on screen */
+(function(){
+  var links = [].slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  if(!links.length) return;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nav = document.querySelector('.nav'), toggle = document.querySelector('.nav-toggle');
+  function setMenu(open){ nav.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
+  if(toggle){
+    toggle.addEventListener('click', function(){ setMenu(!nav.classList.contains('open')); });
+    document.addEventListener('click', function(e){ if(nav.classList.contains('open') && !nav.contains(e.target)) setMenu(false); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
+    window.addEventListener('scroll', function(){ if(nav.classList.contains('open')) setMenu(false); }, {passive:true});
+  }
+  links.forEach(function(a){
+    a.addEventListener('click', function(){ if(toggle) setMenu(false); });
+    a.addEventListener('click', function(e){
+      var t = document.querySelector(a.getAttribute('href'));
+      if(!t) return;
+      e.preventDefault();
+      if(t.id === 'hello') window.scrollTo({top: t.offsetTop, behavior: calm ? 'auto' : 'smooth'});
+      else t.scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
+    });
+  });
+  function mark(){
+    var y = window.scrollY + window.innerHeight * 0.4, cur = null;
+    links.forEach(function(a){
+      var t = document.querySelector(a.getAttribute('href'));
+      if(t && t.getBoundingClientRect().top + window.scrollY <= y) cur = a;
+    });
+    links.forEach(function(a){ a.classList.toggle('on', a === cur); });
+  }
+  window.addEventListener('scroll', mark, {passive:true});
+  window.addEventListener('resize', mark);
+  mark();
+})();
+</script>
+<script>
+  // Soft reveals, slow background drift and gentle wheel scrolling.
+  (function () {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var rv = [].slice.call(document.querySelectorAll('.rv'));
+    if (calm || !('IntersectionObserver' in window)) { rv.forEach(function (el) { el.classList.add('in'); }); }
+    else {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+      rv.forEach(function (el) { io.observe(el); });
+    }
+    if (calm) return;
+
+    // haze drifts at a fraction of the scroll speed
+    var hz = [].slice.call(document.querySelectorAll('.value, .interview, .start'));
+    var queued = false;
+    function drift() {
+      queued = false;
+      var vh = window.innerHeight;
+      hz.forEach(function (sec) {
+        var r = sec.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        sec.style.setProperty('--py', ((r.top + r.height / 2 - vh / 2) * -0.18).toFixed(1) + 'px');
+      });
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(drift); } }, { passive: true });
+    window.addEventListener('resize', drift); drift();
+
+    // gentle scrolling for mouse wheels: glide to the target instead of jumping
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    var target = window.scrollY, cur = target, running = false;
+    var introEl = document.querySelector('.intro');
+    function scrollable(el) {
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1) {
+          var oy = getComputedStyle(el).overflowY;
+          if (oy === 'auto' || oy === 'scroll') return true;
+        }
+      }
+      return false;
+    }
+    function step() {
+      cur += (target - cur) * 0.11;
+      if (Math.abs(target - cur) < 0.5) { cur = target; running = false; }
+      window.scrollTo({ top: cur, behavior: 'instant' });
+      if (running) requestAnimationFrame(step);
+    }
+    window.addEventListener('wheel', function (ev) {
+      if (ev.defaultPrevented || ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+      if (document.documentElement.style.overflow === 'hidden' || document.body.style.overflow === 'hidden') return;
+      if (scrollable(ev.target)) return;
+      var d = ev.deltaY * (ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? window.innerHeight : 1);
+      ev.preventDefault();
+      if (!running) { cur = target = window.scrollY; }
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      // never glide past the top of the second page: from there the page swap takes over
+      var floor = (introEl && window.scrollY >= introEl.offsetHeight - 2) ? introEl.offsetHeight : 0;
+      target = Math.max(floor, Math.min(max, target + d));
+      if (!running) { running = true; requestAnimationFrame(step); }
+    }, { passive: false });
+    // anything else that moves the page (links, keys, scrollbar) resets the glide
+    window.addEventListener('scroll', function () { if (!running) { cur = target = window.scrollY; } }, { passive: true });
+  })();
+</script>
+</body>
+</html>
